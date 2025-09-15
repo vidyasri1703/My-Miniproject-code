@@ -1,0 +1,38 @@
+from 	future	importdivision,print_function # coding=utf-8
+import sys import os importglob
+import re importcv2
+importnumpyasnp
+importmatplotlib.pyplotasplt
+Fromkeras.applications.imagenet_utilsimportpreprocess_input, decode_predictions
+from keras.models import load_model fromkeras.preprocessingimportimage 
+importargparse import io import os
+fromPILimportImage
+fromflaskimportFlask,render_template,request,redirect,Responseapp=Flask
+UPLOAD_FOLDER='static/uploads/' # allow files of a specific type
+ALLOWED_EXTENSIONS=set(['png','jpg','jpeg']) 
+defallowed_file(filename): return '.' in filename and
+filename.rsplit('.',1)[1].lower()inALLOWED_EXTENSIONSmodel_path1= 'model.h5' # load .h5 Model
+model=load_model(model_path1,compile=False)
+fromtensorflow.keras.preprocessing.imageimportload_img,img_to_array 
+def model_predict1(image_path,model):
+print("Predicted")
+image=load_img(image_path,target_size=(128,128))image=img_to_array
+image=image/255
+image=np.expand_dims(image,axis=0)result=np.argmax(model.predict(image)) print(result)
+ifresult==0:
+return"LAND-SLIDEDETECTED!","result.html" elif result == 1:
+return"NOLAND-SLIDEDETECTED!","result.html" 
+@app.route('/')
+@app.route('/index') def index():
+returnrender_template('index.html') @app.route('/predict',methods=['GET','POST']) def predict():
+print("Entered") print("Enteredhere")
+file=request.files['file']#fetinput filename = file.filename
+print("@@Inputposted=",filename)
+file_path=os.path.join(UPLOAD_FOLDER,filename) file.save(file_path)
+print("@@Predictingclass")
+pred,output_page=model_predict1(file_path,model)
+return	render_template(output_page,pred_output=pred, img_src=UPLOAD_FOLDER + file.filename)
+@app.route('/notebook') def notebook():
+returnrender_template('Notebook.html') if name== 'main':
+app.run(debug=False)
+
